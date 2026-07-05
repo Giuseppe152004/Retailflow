@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  api:
+    build: .
+    container_name: retailflow_api
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      - NODE_ENV=development
+      # MongoDB URI uses the container name 'mongodb'
+      - MONGO_URI=mongodb://mongodb:27017/RETAILFLOW_DB
+    depends_on:
+      - mongodb
+    # Optional: maps the host src folder to the container to see changes live without rebuilding (useful for dev)
+    volumes:
+      - ./src:/usr/src/app/src
+      - ./public:/usr/src/app/public
+
+  mongodb:
+    image: mongo:6.0
+    container_name: retailflow_mongodb
+    restart: unless-stopped
+    ports:
+      # Expose 27018 to host matching your .env config, and 27017 is the default port in container
+      - "27018:27017"
+    volumes:
+      - mongodb_data:/data/db
+
+volumes:
+  mongodb_data:

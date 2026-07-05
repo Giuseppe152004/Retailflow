@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="RetailFlow - Compra fácil y rápido">
+    <title>RetailFlow | Catálogo</title>
+    <!-- Fonts and Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --tambo-purple: #52006A;
+            --tambo-purple-dark: #3a004b;
+            --tambo-yellow: #FFD100;
+            --tambo-yellow-dark: #e6bc00;
+            --bg-color: #1a0025; /* Dark theme for client */
+            --muted: #a1a1aa;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Abstract background */
+        body::before {
+            content: ''; position: fixed; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle at 20% 80%, rgba(255, 209, 0, 0.05) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(82, 0, 106, 0.15) 0%, transparent 50%);
+            animation: bgRotate 40s linear infinite; z-index: -1;
+        }
+        @keyframes bgRotate { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Top Navigation */
+        .navbar-custom {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 15px 0;
+            position: sticky; top: 0; z-index: 1000;
+        }
+
+        .brand-logo {
+            display: flex; align-items: center; gap: 12px; text-decoration: none;
+        }
+        .brand-logo .icon-circle {
+            width: 40px; height: 40px; border-radius: 12px;
+            background: linear-gradient(135deg, var(--tambo-yellow), var(--tambo-yellow-dark));
+            display: flex; align-items: center; justify-content: center;
+            color: var(--tambo-purple); font-size: 20px;
+        }
+        .brand-logo h1 { font-size: 20px; font-weight: 800; color: #fff; margin: 0; letter-spacing: -0.5px; }
+        .brand-logo h1 span { color: var(--tambo-yellow); }
+
+        .nav-actions { display: flex; align-items: center; gap: 15px; }
+        .user-greeting { font-size: 14px; font-weight: 500; color: var(--muted); }
+        .user-greeting span { color: #fff; font-weight: 700; }
+        
+        .btn-icon {
+            width: 40px; height: 40px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.05); color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.3s; position: relative; cursor: pointer; text-decoration: none;
+        }
+        .btn-icon:hover { background: rgba(255,255,255,0.1); color: var(--tambo-yellow); }
+        .btn-icon .badge {
+            position: absolute; top: -5px; right: -5px;
+            background: var(--tambo-yellow); color: var(--tambo-purple);
+            border-radius: 50%; width: 20px; height: 20px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 10px; font-weight: 800;
+        }
+
+        /* Container */
+        .container-app { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+
+        .page-title { font-size: 32px; font-weight: 800; margin-bottom: 8px; letter-spacing: -1px; }
+        .page-sub { color: var(--muted); font-size: 15px; margin-bottom: 30px; }
+
+        /* Products Grid */
+        .products-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px;
+        }
+
+        .product-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px; overflow: hidden;
+            transition: all 0.3s;
+            display: flex; flex-direction: column;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 209, 0, 0.3);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .product-img {
+            width: 100%; height: 200px; object-fit: contain; padding: 20px;
+            background: rgba(255,255,255,0.9); /* White bg for product images */
+        }
+
+        .product-info { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+        .product-cat { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--tambo-yellow); font-weight: 700; margin-bottom: 6px; }
+        .product-name { font-size: 16px; font-weight: 600; margin-bottom: 15px; line-height: 1.3; color: #fff; }
+        .product-price-row { display: flex; align-items: center; justify-content: space-between; margin-top: auto; }
+        .product-price { font-size: 20px; font-weight: 800; color: #fff; }
+
+        .btn-add-cart {
+            width: 36px; height: 36px; border-radius: 10px; border: none;
+            background: linear-gradient(135deg, var(--tambo-yellow), var(--tambo-yellow-dark));
+            color: var(--tambo-purple); font-size: 16px;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.3s; cursor: pointer;
+        }
+        .btn-add-cart:hover { transform: scale(1.1); box-shadow: 0 5px 15px rgba(255,209,0,0.3); }
+
+        /* Cart View */
+        .cart-wrap {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 20px; overflow: hidden;
+        }
+        .cart-item {
+            display: flex; align-items: center; padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .cart-item img { width: 60px; height: 60px; object-fit: cover; border-radius: 12px; background: #fff; }
+        .cart-info { flex: 1; margin-left: 15px; }
+        .cart-info h6 { margin: 0 0 5px 0; font-size: 15px; font-weight: 600; }
+        .cart-info small { color: var(--muted); font-size: 13px; }
+        
+        .qty-control {
+            display: flex; align-items: center; gap: 10px;
+            background: rgba(0,0,0,0.2); padding: 5px 10px; border-radius: 10px;
+        }
+        .qty-btn { background: transparent; border: none; color: var(--tambo-yellow); cursor: pointer; font-size: 16px; }
+        .qty-input { width: 30px; text-align: center; background: transparent; border: none; color: #fff; font-weight: 600; }
+        
+        .cart-price { font-size: 16px; font-weight: 800; margin-left: 20px; min-width: 80px; text-align: right; }
+        .btn-remove { background: transparent; border: none; color: #ef4444; margin-left: 15px; font-size: 18px; cursor: pointer; opacity: 0.7; transition: 0.3s; }
+        .btn-remove:hover { opacity: 1; }
+
+        .cart-footer { padding: 30px 20px; background: rgba(0,0,0,0.2); }
+        .cart-total { display: flex; justify-content: space-between; font-size: 15px; color: var(--muted); margin-bottom: 10px; }
+        .cart-total-main { display: flex; justify-content: space-between; font-size: 20px; font-weight: 800; color: #fff; margin-top: 15px; margin-bottom: 25px; }
+
+        .btn-checkout {
+            width: 100%; padding: 15px; border-radius: 12px; border: none;
+            background: linear-gradient(135deg, var(--tambo-yellow), var(--tambo-yellow-dark));
+            color: var(--tambo-purple); font-size: 16px; font-weight: 700;
+            cursor: pointer; transition: 0.3s;
+        }
+        .btn-checkout:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(255,209,0,0.3); }
+
+        .empty-cart { padding: 60px 20px; text-align: center; color: var(--muted); }
+        .empty-cart i { font-size: 60px; color: rgba(255,255,255,0.1); margin-bottom: 15px; }
+        
+        /* Modal Checkout */
+        .modal-content { background: #1a1a2e; color: #fff; border: 1px solid rgba(255,255,255,0.1); border-radius: 24px; }
+        .modal-header { border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .modal-title { font-weight: 800; }
+        .btn-close { filter: invert(1); }
+        .modal-body { padding: 30px; }
+
+        .ck-label { font-size: 13px; color: var(--muted); font-weight: 600; margin-bottom: 6px; display: block; }
+        .ck-input {
+            width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            color: #fff; padding: 12px 16px; border-radius: 12px; transition: 0.3s;
+        }
+        .ck-input:focus { border-color: var(--tambo-yellow); outline: none; background: rgba(255,255,255,0.08); }
+        .ck-input option { background: #1a1a2e; color: #fff; }
+
+        /* Animation */
+        .success-animation { text-align: center; padding: 40px 20px; }
+        .success-icon {
+            width: 80px; height: 80px; background: #10b981; border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 40px; color: white; margin-bottom: 20px;
+            animation: scaleIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes scaleIn { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+    </style>
+</head>
+<body>
+    <div id="error-overlay" style="background:red;color:white;position:fixed;top:0;left:0;z-index:9999;padding:20px;display:none;width:100%;"></div>
+    <script>
+      window.addEventListener("error", function (e) {
+        document.getElementById("error-overlay").style.display = "block";
+        document.getElementById("error-overlay").innerHTML += "<p><b>" + e.message + "</b><br>" + e.filename + ":" + e.lineno + "</p>";
+      });
+      window.addEventListener("unhandledrejection", function (e) {
+        document.getElementById("error-overlay").style.display = "block";
+        document.getElementById("error-overlay").innerHTML += "<p><b>Unhandled Promise: " + (e.reason ? e.reason.message || e.reason : 'unknown') + "</b></p>";
+      });
+    </script>    <!-- Navbar -->
+    <nav class="navbar-custom">
+        <div class="container-app" style="padding-top:0; padding-bottom:0; display:flex; justify-content:space-between; align-items:center;">
+            <a href="#" class="brand-logo" onclick="mostrarVista('catalogo'); return false;">
+                <div class="icon-circle"><i class="bi bi-shop"></i></div>
+                <h1>Retail<span>Flow</span></h1>
+            </a>
+            
+            <div class="nav-actions">
+                <div class="user-greeting d-none d-md-block">Hola, <span id="userNameDisplay">Cliente</span></div>
+                
+                <a href="#" class="btn-icon" onclick="mostrarVista('carrito'); return false;" title="Carrito">
+                    <i class="bi bi-cart3"></i>
+                    <span class="badge" id="cartCount">0</span>
+                </a>
+                
+                <a href="#" class="btn-icon" onclick="logout()" title="Cerrar Sesión">
+                    <i class="bi bi-box-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container-app">
+        
+        <!-- VISTA CATÁLOGO -->
+        <div id="vistaCatalogo">
+            <div class="d-flex justify-content-between align-items-end mb-4">
+                <div>
+                    <h1 class="page-title"><i class="bi bi-stars me-2" style="color:var(--tambo-yellow);"></i>Productos</h1>
+                    <p class="page-sub">Descubre lo mejor para ti. <span id="totalProductsCount" style="color:var(--tambo-yellow); font-weight: 600; margin-left: 5px;"></span></p>
+                </div>
+            </div>
+            
+            <div class="products-grid" id="productosGrid">
+                <!-- Productos inyectados por JS -->
+                <p>Cargando catálogo...</p>
+            </div>
+        </div>
+
+        <!-- VISTA CARRITO -->
+        <div id="vistaCarrito" style="display:none;">
+            <div class="d-flex justify-content-between align-items-end mb-4">
+                <div>
+                    <h1 class="page-title"><i class="bi bi-cart me-2" style="color:var(--tambo-yellow);"></i>Tu Carrito</h1>
+                    <p class="page-sub">Revisa tus productos antes de pagar</p>
+                </div>
+                <button class="btn btn-outline-light mb-4" onclick="mostrarVista('catalogo')"><i class="bi bi-arrow-left me-2"></i>Seguir Comprando</button>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="cart-wrap" id="cartItemsContainer">
+                        <!-- Items inyectados por JS -->
+                    </div>
+                </div>
+                <div class="col-lg-4" id="cartSummaryContainer" style="display:none;">
+                    <div class="cart-wrap">
+                        <div class="cart-footer">
+                            <h5 style="font-weight:700;margin-bottom:20px;">Resumen</h5>
+                            <div class="cart-total"><span>Subtotal</span><span id="cartSubtotal">S/ 0.00</span></div>
+                            <div class="cart-total"><span>Envío</span><span style="color:#4ade80;">Gratis</span></div>
+                            <hr style="border-color:rgba(255,255,255,0.06);margin:12px 0;">
+                            <div class="cart-total-main"><span>Total</span><span style="color:var(--tambo-yellow);" id="cartTotal">S/ 0.00</span></div>
+                            <button type="button" class="btn-checkout" onclick="abrirCheckout()"><i class="bi bi-bag-check-fill me-2"></i>Proceder al Pago</button>
+                            <button type="button" class="btn btn-outline-secondary w-100 mt-2" style="border-radius:10px;font-size:13px;border-color:rgba(255,255,255,0.1);color:#fff;" onclick="vaciarCarrito()">Vaciar Carrito</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div class="modal fade" id="checkoutModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-shield-lock-fill me-2" style="color:var(--tambo-yellow);"></i>Pago Seguro</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="checkoutBody">
+                    <h6 style="font-weight:700;margin-bottom:20px;"><i class="bi bi-wallet2 me-2" style="color:var(--tambo-yellow);"></i>Método de Pago</h6>
+                    
+                    <div class="mb-4">
+                        <label class="ck-label">Selecciona tu método de pago</label>
+                        <select class="ck-input" id="ckMetodoPago">
+                            <option value="">Cargando métodos...</option>
+                        </select>
+                    </div>
+
+                    <div id="checkoutFormContent">
+                        <p class="text-muted" style="font-size:13px;">Procesaremos tu pedido de <strong class="text-white" id="checkoutTotalText">S/ 0.00</strong> usando el método seleccionado.</p>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <button class="btn-checkout" onclick="procesarPago()" id="btnConfirmarPago"><i class="bi bi-lock-fill me-1"></i> Confirmar Pago</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_URL = '/api/v1';
+        let token = localStorage.getItem('retailflow_token');
+        let user = JSON.parse(localStorage.getItem('retailflow_user'));
+        
+        let productos = [];
+        let carrito = [];
+        try { carrito = JSON.parse(localStorage.getItem('retailflow_cart')) || []; } catch(e) { carrito = []; }
+        if (!Array.isArray(carrito)) carrito = [];
+        let categoriasMap = {};
+
+        // Auth Check
+        if (!token || !user) {
+            window.location.href = 'index.html';
+        } else {
+            document.getElementById('userNameDisplay').textContent = user.nombre;
+        }
+
+        function logout() {
+            localStorage.removeItem('retailflow_token');
+            localStorage.removeItem('retailflow_user');
+            localStorage.removeItem('retailflow_cart');
+            window.location.href = 'index.html';
+        }
+
+        function mostrarVista(vista) {
+            document.getElementById('vistaCatalogo').style.display = vista === 'catalogo' ? 'block' : 'none';
+            document.getElementById('vistaCarrito').style.display = vista === 'carrito' ? 'block' : 'none';
+            if (vista === 'carrito') renderizarCarrito();
+        }
+
+        // Init Data
+        async function init() {
+            actualizarBadgeCart();
+            await cargarCategorias();
+            await cargarProductos();
+        }
+
+        async function cargarCategorias() {
+            try {
+                const res = await fetch(`${API_URL}/categorias`, { headers: { 'Authorization': `Bearer ${token}` } });
+                const data = await res.json();
+                if (data.success) {
+                    data.data.forEach(cat => categoriasMap[cat.id_categoria || cat._id] = cat.nombre);
+                }
+            } catch (err) {}
+        }
+
+        async function cargarProductos() {
+            try {
+                const res = await fetch(`${API_URL}/productos`, { headers: { 'Authorization': `Bearer ${token}` } });
+                const data = await res.json();
+                if (data.success) {
+                    productos = data.data;
+                    renderizarCatalogo();
+                }
+            } catch (err) {
+                document.getElementById('productosGrid').innerHTML = '<p class="text-danger">Error al cargar productos.</p>';
+            }
+        }
+
+        function renderizarCatalogo() {
+            const grid = document.getElementById('productosGrid');
+            grid.innerHTML = '';
+            
+            if(productos.length === 0) {
+                grid.innerHTML = '<p>No hay productos disponibles.</p>';
+                document.getElementById('totalProductsCount').textContent = '(0 productos)';
+                return;
+            }
+
+            document.getElementById('totalProductsCount').textContent = `(${productos.length} productos disponibles)`;
+
+            productos.forEach(prod => {
+                const img = prod.imagen ? prod.imagen : 'default.png';
+                const imgSrc = (img.startsWith('data:image') || img.startsWith('http') || img.startsWith('/')) ? img : 'img/' + img;
+                const catId = prod.id_categoria ? (prod.id_categoria._id || prod.id_categoria) : null;
+                const catName = categoriasMap[catId] || (prod.id_categoria ? prod.id_categoria.nombre : 'Sin Categoría');
+                const pId = prod.id_producto || prod._id;
+                const outOfStock = prod.stock <= 0;
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <img src="${imgSrc}" alt="${prod.nombre}" class="product-img" onerror="this.src='https://via.placeholder.com/200?text=Img'">
+                    <div class="product-info">
+                        <div class="product-cat">${catName}</div>
+                        <div class="product-name">${prod.nombre}</div>
+                        <div style="font-size: 12px; margin-bottom: 8px; color: ${outOfStock ? '#ef4444' : 'var(--muted)'};">
+                            ${outOfStock ? 'Agotado' : 'Stock: ' + prod.stock + ' unids.'}
+                        </div>
+                        <div class="product-price-row">
+                            <div class="product-price">S/ ${parseFloat(prod.precio).toFixed(2)}</div>
+                            <button class="btn-add-cart" 
+                                    style="${outOfStock ? 'background:#ef4444; color:white; cursor:not-allowed;' : ''}" 
+                                    ${outOfStock ? 'disabled title="Producto Agotado"' : `onclick='agregarAlCarrito(${JSON.stringify(prod)})'`}>
+                                <i class="bi bi-cart-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Cart Logic
+        function agregarAlCarrito(prod) {
+            if(prod.stock <= 0) { alert('Este producto está agotado.'); return; }
+            const pId = prod.id_producto || prod._id;
+            const itemExistente = carrito.find(item => (item.id_producto || item._id) === pId);
+            if (itemExistente) {
+                if(itemExistente.cantidad >= prod.stock) {
+                    alert('No hay más stock disponible para este producto.');
+                    return;
+                }
+                itemExistente.cantidad += 1;
+            } else {
+                carrito.push({ ...prod, id_producto: pId, _id: pId, cantidad: 1 });
+            }
+            guardarCarrito();
+            alert('Producto agregado al carrito');
+        }
+
+        function guardarCarrito() {
+            localStorage.setItem('retailflow_cart', JSON.stringify(carrito));
+            actualizarBadgeCart();
+            if (document.getElementById('vistaCarrito').style.display === 'block') {
+                renderizarCarrito();
+            }
+        }
+
+        function actualizarBadgeCart() {
+            const count = carrito.reduce((acc, item) => acc + item.cantidad, 0);
+            document.getElementById('cartCount').textContent = count;
+        }
+
+        function modificarCantidad(id, delta) {
+            const item = carrito.find(i => (i.id_producto || i._id) == id);
+            if (item) {
+                const nuevoValor = item.cantidad + delta;
+                if (nuevoValor > item.stock) {
+                    alert('No hay suficiente stock para añadir más unidades.');
+                    return;
+                }
+                item.cantidad = nuevoValor;
+                if (item.cantidad <= 0) {
+                    carrito = carrito.filter(i => (i.id_producto || i._id) != id);
+                }
+                guardarCarrito();
+            }
+        }
+
+        function removerDelCarrito(id) {
+            carrito = carrito.filter(i => (i.id_producto || i._id) != id);
+            guardarCarrito();
+        }
+
+        function vaciarCarrito() {
+            if(confirm('¿Vaciar todo el carrito?')) {
+                carrito = [];
+                guardarCarrito();
+            }
+        }
+
+        function calcularTotal() {
+            return carrito.reduce((acc, item) => acc + (parseFloat(item.precio) * item.cantidad), 0);
+        }
+
+        function renderizarCarrito() {
+            const container = document.getElementById('cartItemsContainer');
+            const summary = document.getElementById('cartSummaryContainer');
+            
+            if (carrito.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-cart">
+                        <i class="bi bi-bag-x"></i>
+                        <h5>Tu carrito está vacío</h5>
+                        <p>Agrega productos desde el catálogo para continuar</p>
+                        <button class="btn-checkout w-auto mt-3 px-4" onclick="mostrarVista('catalogo')">Ver Catálogo</button>
+                    </div>
+                `;
+                summary.style.display = 'none';
+                return;
+            }
+
+            let html = '';
+            carrito.forEach(item => {
+                const img = item.imagen ? item.imagen : 'default.png';
+                const imgSrc = (img.startsWith('data:image') || img.startsWith('http') || img.startsWith('/')) ? img : 'img/' + img;
+                html += `
+                    <div class="cart-item">
+                        <img src="${imgSrc}" alt="${item.nombre}" onerror="this.src='https://via.placeholder.com/60?text=Img'">
+                        <div class="cart-info">
+                            <h6>${item.nombre}</h6>
+                            <small>S/ ${parseFloat(item.precio).toFixed(2)} c/u</small>
+                        </div>
+                        <div class="qty-control">
+                            <button class="qty-btn" onclick="modificarCantidad('${item.id_producto || item._id}', -1)"><i class="bi bi-dash-circle"></i></button>
+                            <input type="text" class="qty-input" value="${item.cantidad}" readonly>
+                            <button class="qty-btn" onclick="modificarCantidad('${item.id_producto || item._id}', 1)"><i class="bi bi-plus-circle"></i></button>
+                        </div>
+                        <div class="cart-price">S/ ${(item.precio * item.cantidad).toFixed(2)}</div>
+                        <button class="btn-remove" onclick="removerDelCarrito('${item.id_producto || item._id}')"><i class="bi bi-trash"></i></button>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+            
+            const total = calcularTotal().toFixed(2);
+            document.getElementById('cartSubtotal').textContent = `S/ ${total}`;
+            document.getElementById('cartTotal').textContent = `S/ ${total}`;
+            summary.style.display = 'block';
+        }
+
+        // Checkout Flow
+        async function cargarMetodosPago() {
+            try {
+                const res = await fetch(`${API_URL}/metodospago`, { headers: { 'Authorization': `Bearer ${token}` } });
+                const data = await res.json();
+                if (data.success) {
+                    const select = document.getElementById('ckMetodoPago');
+                    select.innerHTML = '';
+                    data.data.forEach(mp => {
+                        const opt = document.createElement('option');
+                        opt.value = mp._id;
+                        opt.textContent = mp.nombre;
+                        select.appendChild(opt);
+                    });
+                }
+            } catch (err) {}
+        }
+
+        async function abrirCheckout() {
+            if(carrito.length === 0) return;
+            const total = calcularTotal().toFixed(2);
+            
+            // Reset modal content in case of previous success
+            document.getElementById('checkoutBody').innerHTML = `
+                <h6 style="font-weight:700;margin-bottom:20px;"><i class="bi bi-wallet2 me-2" style="color:var(--tambo-yellow);"></i>Método de Pago</h6>
+                <div class="mb-4">
+                    <label class="ck-label">Selecciona tu método de pago</label>
+                    <select class="ck-input" id="ckMetodoPago" onchange="actualizarFormularioPago()">
+                        <option value="">Cargando métodos...</option>
+                    </select>
+                </div>
+                <div id="checkoutFormContent" style="margin-bottom: 20px;">
+                    <!-- Los campos dinámicos aparecerán aquí -->
+                </div>
+                <div id="checkoutSummaryText">
+                    <p class="text-muted" style="font-size:13px;">Procesaremos tu pedido de <strong class="text-white" id="checkoutTotalTextModal">S/ ${total}</strong> usando el método seleccionado.</p>
+                </div>
+                <div class="mt-4">
+                    <button class="btn-checkout" onclick="procesarPago()" id="btnConfirmarPago" disabled><i class="bi bi-lock-fill me-1"></i> Confirmar Pago</button>
+                </div>
+            `;
+            await cargarMetodosPago();
+            
+            new bootstrap.Modal(document.getElementById('checkoutModal')).show();
+        }
+
+        function actualizarFormularioPago() {
+            const select = document.getElementById('ckMetodoPago');
+            const formContent = document.getElementById('checkoutFormContent');
+            const btn = document.getElementById('btnConfirmarPago');
+            const total = calcularTotal().toFixed(2);
+            
+            if (select.selectedIndex <= 0) {
+                formContent.innerHTML = '';
+                btn.disabled = true;
+                return;
+            }
+            
+            const metodo = select.options[select.selectedIndex].text.toLowerCase();
+            let html = '';
+            btn.disabled = false;
+            
+            if (metodo.includes('efectivo')) {
+                html = `
+                    <div class="mb-3">
+                        <label class="ck-label">¿Con cuánto vas a pagar?</label>
+                        <div class="input-group">
+                            <span class="input-group-text" style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:white;">S/</span>
+                            <input type="number" class="ck-input" id="montoEfectivo" style="border-radius: 0 12px 12px 0;" placeholder="0.00" min="${total}" step="0.10" oninput="calcularVuelto()">
+                        </div>
+                    </div>
+                    <div class="p-3 mb-3" style="background:rgba(255,209,0,0.1); border-radius:12px; border:1px solid rgba(255,209,0,0.3);">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span style="color:var(--tambo-yellow); font-weight:600;">Vuelto:</span>
+                            <span id="vueltoText" style="color:white; font-size:18px; font-weight:800;">S/ 0.00</span>
+                        </div>
+                    </div>
+                `;
+            } else if (metodo.includes('tarjeta')) {
+                html = `
+                    <div class="mb-3">
+                        <label class="ck-label">Número de Tarjeta</label>
+                        <input type="text" class="ck-input" placeholder="0000 0000 0000 0000" maxlength="19" oninput="this.value = this.value.replace(/\\D/g, '').replace(/(.{4})/g, '$1 ').trim().substring(0, 19);">
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="ck-label">Vencimiento</label>
+                            <input type="text" class="ck-input" placeholder="MM/AA" maxlength="5" oninput="this.value = this.value.replace(/\\D/g, '').replace(/^(\\d{2})(\\d{1,2})/, '$1/$2').substring(0, 5);">
+                        </div>
+                        <div class="col-6">
+                            <label class="ck-label">CVV</label>
+                            <input type="text" class="ck-input" placeholder="123" maxlength="3" oninput="this.value = this.value.replace(/\\D/g, '').substring(0, 3);">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="ck-label">Titular de la Tarjeta</label>
+                        <input type="text" class="ck-input" placeholder="Nombre completo">
+                    </div>
+                `;
+            } else if (metodo.includes('yape') || metodo.includes('plin')) {
+                const resumenNombres = carrito.map(i => i.nombre).join(' y ');
+                const qrText = encodeURIComponent("Compra de " + resumenNombres + " - Monto Total: S/ " + total);
+                
+                html = `
+                    <div class="text-center p-4 mb-3" style="background:rgba(255,255,255,0.05); border-radius:16px;">
+                        <h6 style="color:white; font-weight:700; margin-bottom:15px;">Escanea para pagar S/ ${total}</h6>
+                        <div style="display:flex; justify-content:center; background:white; padding:15px; border-radius:12px; width:200px; margin:0 auto;">
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=170x170&data=${qrText}" alt="QR Code" style="width:170px; height:170px;">
+                        </div>
+                        <p class="text-muted mt-3 mb-0" style="font-size:13px;">Usa tu app de ${metodo.toUpperCase()} para escanear.</p>
+                    </div>
+                `;
+            } else if (metodo.includes('transferencia')) {
+                html = `
+                    <div class="p-3 mb-3" style="background:rgba(255,255,255,0.05); border-radius:12px;">
+                        <h6 style="color:var(--tambo-yellow); font-weight:700; margin-bottom:15px;">Datos Bancarios</h6>
+                        <div style="font-size:14px; margin-bottom:10px;">
+                            <span style="color:var(--muted);">BCP:</span> <br>
+                            <strong>191-00000000-0-00</strong>
+                        </div>
+                        <div style="font-size:14px; margin-bottom:10px;">
+                            <span style="color:var(--muted);">Interbank:</span> <br>
+                            <strong>200-3000000000</strong>
+                        </div>
+                        <div style="font-size:14px;">
+                            <span style="color:var(--muted);">Titular:</span> <br>
+                            <strong>RetailFlow S.A.C.</strong>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            formContent.innerHTML = html;
+        }
+        
+        function calcularVuelto() {
+            const total = calcularTotal();
+            const pago = parseFloat(document.getElementById('montoEfectivo').value) || 0;
+            const vuelto = pago - total;
+            document.getElementById('vueltoText').textContent = 'S/ ' + (vuelto > 0 ? vuelto.toFixed(2) : '0.00');
+            document.getElementById('btnConfirmarPago').disabled = pago < total;
+        }
+
+        async function procesarPago() {
+            const idMetodo = document.getElementById('ckMetodoPago').value;
+            if(!idMetodo) { alert('Selecciona un método de pago'); return; }
+
+            const btn = document.getElementById('btnConfirmarPago');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Procesando...';
+
+            const payload = {
+                id_cliente: user._id || user.id_cliente,
+                id_metodo: idMetodo,
+                detalles: carrito.map(item => ({
+                    id_producto: item.id_producto || item._id,
+                    cantidad: item.cantidad,
+                    precio_unitario: item.precio
+                }))
+            };
+
+            try {
+                const res = await fetch(`${API_URL}/ventas`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify(payload)
+                });
+                
+                const data = await res.json();
+                if(data.success) {
+                    carrito = [];
+                    guardarCarrito();
+                    cargarProductos(); // Refrescar stock en pantalla
+                    
+                    document.getElementById('checkoutBody').innerHTML = `
+                        <div class="success-animation">
+                            <div class="success-icon"><i class="bi bi-check-lg"></i></div>
+                            <h5 style="font-weight:800;color:#fff;margin-bottom:4px;">¡Compra Exitosa!</h5>
+                            <p style="color:var(--muted);font-size:14px;">Pago confirmado. Tu pedido ha sido procesado.</p>
+                        </div>
+                    `;
+                    setTimeout(() => {
+                        bootstrap.Modal.getInstance(document.getElementById('checkoutModal')).hide();
+                        mostrarVista('catalogo');
+                    }, 3500);
+                } else {
+                    throw new Error(data.error || data.message || 'Error desconocido');
+                }
+            } catch (err) {
+                alert(err.message || 'Error al procesar el pago');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-lock-fill me-1"></i> Confirmar Pago';
+            }
+        }
+
+        // Start
+        window.addEventListener('DOMContentLoaded', init);
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+{
+  "name": "retailflow-backend",
+  "version": "1.0.0",
+  "description": "RetailFlow — REST API (Node.js + Express + Mongoose + MongoDB)",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "nodemon src/app.js"
+  },
+  "dependencies": {
+    "awilix": "^13.0.5",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "jsonwebtoken": "^9.0.3",
+    "moment": "^2.30.1",
+    "mongoose": "^9.7.3",
+    "morgan": "^1.10.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  },
+  "keywords": [
+    "pos",
+    "inventory",
+    "express",
+    "mongoose",
+    "mongodb"
+  ],
+  "author": "Giuseppe (RetailFlow Team)",
+  "license": "MIT"
+}

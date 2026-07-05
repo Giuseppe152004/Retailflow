@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="RetailFlow - Sistema de Gestión de Abarrotes.">
+    <title>RetailFlow | Auth</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --tambo-purple: #52006A;
+            --tambo-purple-dark: #3a004b;
+            --tambo-purple-light: #7b1fa2;
+            --tambo-yellow: #FFD100;
+            --tambo-yellow-dark: #e6bc00;
+            --tambo-yellow-light: #ffe44d;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--tambo-purple) 0%, var(--tambo-purple-dark) 40%, #1a0025 100%);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated background particles */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 20% 80%, rgba(255, 209, 0, 0.06) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(82, 0, 106, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 50% 50%, rgba(255, 209, 0, 0.03) 0%, transparent 50%);
+            animation: bgRotate 30s linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes bgRotate {
+            0%   { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Floating orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.15;
+            animation: floatOrb 8s ease-in-out infinite;
+            z-index: 0;
+        }
+        .orb-1 { width: 300px; height: 300px; background: var(--tambo-yellow); top: 10%; left: 10%; animation-delay: 0s; }
+        .orb-2 { width: 200px; height: 200px; background: var(--tambo-purple-light); bottom: 15%; right: 10%; animation-delay: -3s; }
+        .orb-3 { width: 250px; height: 250px; background: var(--tambo-yellow); top: 60%; left: 60%; animation-delay: -5s; opacity: 0.08; }
+
+        @keyframes floatOrb {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50%      { transform: translateY(-30px) scale(1.05); }
+        }
+
+        .login-wrapper {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 460px;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 48px 40px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 209, 0, 0.05);
+            animation: cardAppear 0.8s ease-out;
+        }
+
+        @keyframes cardAppear {
+            0%   { opacity: 0; transform: translateY(30px) scale(0.95); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .brand-logo { text-align: center; margin-bottom: 36px; }
+        .brand-logo .icon-circle {
+            width: 80px; height: 80px; border-radius: 20px;
+            background: linear-gradient(135deg, var(--tambo-yellow), var(--tambo-yellow-dark));
+            display: inline-flex; align-items: center; justify-content: center;
+            margin-bottom: 16px; box-shadow: 0 8px 25px rgba(255, 209, 0, 0.3);
+            animation: pulse 3s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 8px 25px rgba(255, 209, 0, 0.3); }
+            50%      { box-shadow: 0 8px 40px rgba(255, 209, 0, 0.5); }
+        }
+        .brand-logo .icon-circle i { font-size: 36px; color: var(--tambo-purple); }
+        .brand-logo h1 { font-size: 28px; font-weight: 800; color: #fff; letter-spacing: -0.5px; margin-bottom: 4px; }
+        .brand-logo h1 span { color: var(--tambo-yellow); }
+        .brand-logo p { font-size: 14px; color: rgba(255, 255, 255, 0.5); font-weight: 400; }
+
+        /* Role Tabs */
+        .role-tabs {
+            display: flex; gap: 8px; margin-bottom: 28px; background: rgba(255, 255, 255, 0.05); border-radius: 14px; padding: 5px;
+        }
+        .role-tab {
+            flex: 1; padding: 12px; text-align: center; border-radius: 10px; cursor: pointer;
+            font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.5); transition: all 0.3s ease; border: none; background: transparent;
+        }
+        .role-tab:hover { color: rgba(255, 255, 255, 0.8); background: rgba(255, 255, 255, 0.05); }
+        .role-tab.active { background: linear-gradient(135deg, var(--tambo-yellow), var(--tambo-yellow-dark)); color: var(--tambo-purple); box-shadow: 0 4px 15px rgba(255, 209, 0, 0.3); }
+        .role-tab i { display: block; font-size: 20px; margin-bottom: 4px; }
+
+        /* Form Inputs */
+        .form-floating { margin-bottom: 18px; }
+        .form-floating .form-control {
+            background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 12px;
+            color: #fff; font-family: 'Inter', sans-serif; font-size: 15px; padding: 20px 16px 8px 48px; height: 58px; transition: all 0.3s ease;
+        }
+        .form-floating .form-control:focus { background: rgba(255, 255, 255, 0.1); border-color: var(--tambo-yellow); box-shadow: 0 0 0 3px rgba(255, 209, 0, 0.15); color: #fff; }
+        .form-floating label { color: rgba(255, 255, 255, 0.45); font-size: 15px; padding-left: 48px; }
+        .form-floating .form-control:focus ~ label, .form-floating .form-control:not(:placeholder-shown) ~ label { color: var(--tambo-yellow); transform: scale(0.8) translateY(-0.6rem) translateX(0.1rem); }
+        
+        .input-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: rgba(255, 255, 255, 0.35); font-size: 18px; z-index: 5; transition: color 0.3s ease; }
+        .form-floating:focus-within .input-icon { color: var(--tambo-yellow); }
+
+        .btn-login {
+            width: 100%; padding: 16px; border: none; border-radius: 14px; font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 700;
+            cursor: pointer; background: linear-gradient(135deg, var(--tambo-yellow), var(--tambo-yellow-dark)); color: var(--tambo-purple);
+            transition: all 0.3s ease; letter-spacing: 0.3px; margin-top: 8px; position: relative; overflow: hidden;
+        }
+        .btn-login::after { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent); transition: left 0.5s ease; }
+        .btn-login:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(255, 209, 0, 0.35); }
+        .btn-login:hover::after { left: 100%; }
+
+        .alert-custom { border-radius: 12px; border: none; font-size: 14px; font-weight: 500; padding: 14px 18px; margin-bottom: 20px; animation: alertSlide 0.4s ease-out; display: none; }
+        .alert-danger-custom { background: rgba(220, 53, 69, 0.15); color: #ff6b7a; border: 1px solid rgba(220, 53, 69, 0.2); }
+        .alert-success-custom { background: rgba(40, 167, 69, 0.15); color: #51cf66; border: 1px solid rgba(40, 167, 69, 0.2); }
+        @keyframes alertSlide { 0% { opacity: 0; transform: translateY(-10px); } 100% { opacity: 1; transform: translateY(0); } }
+
+        .toggle-form {
+            text-align: center; margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 14px; color: rgba(255, 255, 255, 0.5);
+        }
+        .toggle-form a { color: var(--tambo-yellow); font-weight: 600; text-decoration: none; cursor: pointer; transition: 0.3s; }
+        .toggle-form a:hover { color: var(--tambo-yellow-light); text-decoration: underline; }
+
+        #registerSection { display: none; }
+    </style>
+</head>
+<body>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="login-wrapper">
+        <div class="login-card">
+            <div class="brand-logo">
+                <div class="icon-circle"><i class="bi bi-shop"></i></div>
+                <h1>Retail<span>Flow</span></h1>
+                <p>Sistema de Gestión de Abarrotes</p>
+            </div>
+
+            <div class="alert-custom alert-danger-custom" id="errorAlert"><i class="bi bi-exclamation-triangle-fill me-2"></i><span id="errorText"></span></div>
+            <div class="alert-custom alert-success-custom" id="successAlert"><i class="bi bi-check-circle-fill me-2"></i><span id="successText"></span></div>
+
+            <!-- LOGIN FORM -->
+            <div id="loginSection">
+                <form id="loginForm" autocomplete="off">
+                    <div class="role-tabs">
+                        <button type="button" class="role-tab active" data-role="admin" onclick="setRole('admin')"><i class="bi bi-shield-lock"></i>Administrador</button>
+                        <button type="button" class="role-tab" data-role="cliente" onclick="setRole('cliente')"><i class="bi bi-person"></i>Cliente</button>
+                    </div>
+                    <input type="hidden" id="tipoInput" value="admin">
+
+                    <div class="form-floating position-relative">
+                        <i class="bi bi-person-fill input-icon"></i>
+                        <input type="email" class="form-control" id="correoLogin" required autocomplete="off" placeholder="Correo electrónico">
+                        <label for="correoLogin">Correo electrónico</label>
+                    </div>
+                    <div class="form-floating position-relative">
+                        <i class="bi bi-lock-fill input-icon"></i>
+                        <input type="password" class="form-control" id="contrasenaLogin" required autocomplete="off" placeholder="Contraseña">
+                        <label for="contrasenaLogin">Contraseña</label>
+                    </div>
+
+                    <button type="submit" class="btn-login" id="btnLogin"><i class="bi bi-box-arrow-in-right me-2"></i>Iniciar Sesión</button>
+                </form>
+                <div class="toggle-form" id="toggleRegister" style="display:none;">
+                    ¿No tienes cuenta? <a onclick="toggleForms(true)">Regístrate aquí</a>
+                </div>
+            </div>
+
+            <!-- REGISTER FORM (Only for clients) -->
+            <div id="registerSection">
+                <form id="registerForm" autocomplete="off">
+                    <h5 style="color:white;text-align:center;margin-bottom:20px;font-weight:700;">Crear Cuenta de Cliente</h5>
+                    
+                    <div class="form-floating position-relative">
+                        <i class="bi bi-person-badge-fill input-icon"></i>
+                        <input type="text" class="form-control" id="nombreReg" required autocomplete="off" placeholder="Nombre completo">
+                        <label for="nombreReg">Nombre completo</label>
+                    </div>
+                    <div class="form-floating position-relative">
+                        <i class="bi bi-telephone-fill input-icon"></i>
+                        <input type="tel" class="form-control" id="telefonoReg" required autocomplete="off" placeholder="Teléfono">
+                        <label for="telefonoReg">Teléfono</label>
+                    </div>
+                    <div class="form-floating position-relative">
+                        <i class="bi bi-envelope-fill input-icon"></i>
+                        <input type="email" class="form-control" id="correoReg" required autocomplete="off" placeholder="Correo electrónico">
+                        <label for="correoReg">Correo electrónico</label>
+                    </div>
+                    <div class="form-floating position-relative">
+                        <i class="bi bi-lock-fill input-icon"></i>
+                        <input type="password" class="form-control" id="contrasenaReg" required autocomplete="off" placeholder="Contraseña">
+                        <label for="contrasenaReg">Contraseña</label>
+                    </div>
+
+                    <button type="submit" class="btn-login" id="btnRegister"><i class="bi bi-person-plus-fill me-2"></i>Registrarse</button>
+                </form>
+                <div class="toggle-form">
+                    ¿Ya tienes cuenta? <a onclick="toggleForms(false)">Inicia sesión aquí</a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // UI Logic
+        function setRole(role) {
+            document.getElementById('tipoInput').value = role;
+            document.querySelectorAll('.role-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelector('[data-role="' + role + '"]').classList.add('active');
+            
+            // Show register link only for clients
+            document.getElementById('toggleRegister').style.display = role === 'cliente' ? 'block' : 'none';
+            if (role === 'admin' && document.getElementById('registerSection').style.display === 'block') {
+                toggleForms(false);
+            }
+        }
+
+        function toggleForms(showRegister) {
+            document.getElementById('errorAlert').style.display = 'none';
+            document.getElementById('successAlert').style.display = 'none';
+            document.getElementById('loginSection').style.display = showRegister ? 'none' : 'block';
+            document.getElementById('registerSection').style.display = showRegister ? 'block' : 'none';
+        }
+
+        // Animate inputs
+        document.querySelectorAll('.form-control').forEach(input => {
+            input.addEventListener('focus', function() {
+                this.closest('.form-floating').style.transform = 'scale(1.02)';
+                this.closest('.form-floating').style.transition = 'transform 0.2s ease';
+            });
+            input.addEventListener('blur', function() {
+                this.closest('.form-floating').style.transform = 'scale(1)';
+            });
+        });
+
+        const errorAlert = document.getElementById('errorAlert');
+        const errorText = document.getElementById('errorText');
+        const successAlert = document.getElementById('successAlert');
+        const successText = document.getElementById('successText');
+
+        function showMessage(msg, isError) {
+            errorAlert.style.display = isError ? 'block' : 'none';
+            successAlert.style.display = isError ? 'none' : 'block';
+            if (isError) errorText.textContent = msg;
+            else successText.textContent = msg;
+        }
+
+        // Login Submit
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnLogin');
+            const correo = document.getElementById('correoLogin').value;
+            const contrasena = document.getElementById('contrasenaLogin').value;
+            const role = document.getElementById('tipoInput').value;
+            
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Iniciando...';
+            btn.disabled = true;
+
+            try {
+                // Determine exact endpoint
+                const endpoint = role === 'admin' ? '/api/v1/auth/login/empleado' : '/api/v1/auth/login/cliente';
+                
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ correo, contraseña: contrasena })
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    localStorage.setItem('retailflow_token', result.data.token);
+                    localStorage.setItem('retailflow_user', JSON.stringify(result.data));
+                    
+                    showMessage(result.message || 'Inicio de sesión exitoso.', false);
+                    setTimeout(() => {
+                        window.location.href = role === 'admin' ? 'admin.html' : 'cliente.html';
+                    }, 1000);
+                } else {
+                    throw new Error(result.message || 'Error al iniciar sesión');
+                }
+            } catch (err) {
+                showMessage(err.message, true);
+                btn.innerHTML = '<i class="bi bi-box-arrow-in-right me-2"></i>Iniciar Sesión';
+                btn.disabled = false;
+            }
+        });
+
+        // Register Submit
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnRegister');
+            
+            const data = {
+                nombre: document.getElementById('nombreReg').value,
+                telefono: document.getElementById('telefonoReg').value,
+                correo: document.getElementById('correoReg').value,
+                contraseña: document.getElementById('contrasenaReg').value
+            };
+            
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Registrando...';
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('/api/v1/auth/register/cliente', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage('¡Cuenta creada con éxito! Ahora inicia sesión.', false);
+                    document.getElementById('registerForm').reset();
+                    setTimeout(() => toggleForms(false), 2000);
+                } else {
+                    throw new Error(result.message || 'Error al registrar');
+                }
+            } catch (err) {
+                showMessage(err.message, true);
+            } finally {
+                btn.innerHTML = '<i class="bi bi-person-plus-fill me-2"></i>Registrarse';
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
